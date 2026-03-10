@@ -1,14 +1,7 @@
 require 'test_helper'
 
 class FormBuilderFieldsForNestedModelTest < Minitest::Test
-  def setup
-    lookup    = ActionView::LookupContext.new([])
-    @template = ActionView::Base.new(lookup, {}, nil)
-  end
-
-  def builder
-    SmartFormBuilder::FormBuilder.new(:post, Post.new, @template, {})
-  end
+  include SmartFormBuilderTestHelper
 
   def test_wraps_in_fieldset_with_dom_class
     comment = Comment.new

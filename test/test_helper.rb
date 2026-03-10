@@ -17,9 +17,13 @@ class Post
   include ActiveModel::Model
   include ActiveModel::Attributes
 
-  attribute :title, :string
+  attribute :title,   :string
+  attribute :body,    :string
+  attribute :status,  :string
 
-  validates :title, presence: true, length: { minimum: 3, maximum: 100 }
+  validates :title,  presence: true, length: { minimum: 3, maximum: 100 }
+  validates :body,   length: { maximum: 5000 }
+  validates :status, presence: false
 
   def persisted? = false
   def to_key     = nil
@@ -35,4 +39,27 @@ class Comment
   def persisted?  = false
   def new_record? = true
   def to_key      = nil
+end
+
+class PlainObject
+  def persisted? = false
+  def to_key     = nil
+  def title      = 'hello'
+end
+
+module SmartFormBuilderTestHelper
+  def setup
+    @template = build_template
+  end
+
+  private
+
+  def build_template
+    lookup = ActionView::LookupContext.new([])
+    ActionView::Base.new(lookup, {}, nil)
+  end
+
+  def builder(object: Post.new, object_name: :post)
+    SmartFormBuilder::FormBuilder.new(object_name, object, @template, {})
+  end
 end

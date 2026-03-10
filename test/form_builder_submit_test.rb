@@ -1,14 +1,7 @@
 require 'test_helper'
 
 class FormBuilderSubmitTest < Minitest::Test
-  def setup
-    lookup  = ActionView::LookupContext.new([])
-    @template = ActionView::Base.new(lookup, {}, nil)
-  end
-
-  def builder(object: Post.new, object_name: :post)
-    SmartFormBuilder::FormBuilder.new(object_name, object, @template, {})
-  end
+  include SmartFormBuilderTestHelper
 
   def test_sets_default_disable_with
     html = builder.submit

@@ -1,41 +1,11 @@
 require 'test_helper'
 
-# Prepend the module just like the Railtie would, but only once.
 unless ActionView::Helpers::Tags::Base < SmartFormBuilder::InputTagsReflectValidationFromModel
   ActionView::Helpers::Tags::Base.prepend SmartFormBuilder::InputTagsReflectValidationFromModel
 end
 
-class ValidatedPost
-  include ActiveModel::Model
-  include ActiveModel::Attributes
-
-  attribute :title,   :string
-  attribute :body,    :string
-  attribute :status,  :string
-
-  validates :title,  presence: true, length: { minimum: 3, maximum: 100 }
-  validates :body,   length: { maximum: 5000 }
-  validates :status, presence: false
-
-  def persisted? = false
-  def to_key     = nil
-end
-
-class PlainObject
-  def persisted? = false
-  def to_key     = nil
-  def title      = 'hello'
-end
-
 class InputTagsReflectValidationFromModelTest < Minitest::Test
-  def setup
-    lookup    = ActionView::LookupContext.new([])
-    @template = ActionView::Base.new(lookup, {}, nil)
-  end
-
-  def builder(object: ValidatedPost.new, object_name: :validated_post)
-    SmartFormBuilder::FormBuilder.new(object_name, object, @template, {})
-  end
+  include SmartFormBuilderTestHelper
 
   # -- PresenceValidator → required --------------------------------------------
 
@@ -119,9 +89,7 @@ class InputTagsReflectValidationFromModelTest < Minitest::Test
   # -- Object without validators_on -------------------------------------------
 
   def test_skips_validation_when_object_lacks_validators_on
-    b = SmartFormBuilder::FormBuilder.new(:plain, PlainObject.new, @template, {})
-
-    html = b.text_field(:title)
+    html = builder(object: PlainObject.new, object_name: :plain).text_field(:title)
 
     assert_match(/name="plain\[title\]"/, html)
     refute_match(/required/, html)
