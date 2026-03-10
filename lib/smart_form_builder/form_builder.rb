@@ -14,8 +14,8 @@ module SmartFormBuilder
     end
 
     def submit(value = nil, options = {})
-      options[:data        ] ||= {}
-      options[:disable_with] ||= submit_default_disable_with
+      options[:data        ] = {}                          unless options.key?(:data)
+      options[:disable_with] = submit_default_disable_with unless options.key?(:disable_with)
 
       super(value, options)
     end
