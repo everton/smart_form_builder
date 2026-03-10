@@ -10,3 +10,15 @@ require 'minitest/autorun'
 require 'action_view'
 require 'active_model'
 require 'smart_form_builder'
+
+class Post
+  include ActiveModel::Model
+  include ActiveModel::Attributes
+
+  attribute :title, :string
+
+  validates :title, presence: true, length: { minimum: 3, maximum: 100 }
+
+  def persisted? = false
+  def to_key     = nil
+end

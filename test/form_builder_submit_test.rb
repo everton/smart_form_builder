@@ -1,15 +1,5 @@
 require 'test_helper'
 
-class Post
-  include ActiveModel::Model
-  include ActiveModel::Attributes
-
-  attribute :title, :string
-
-  def persisted? = false
-  def to_key     = nil
-end
-
 class FormBuilderSubmitTest < Minitest::Test
   def setup
     lookup  = ActionView::LookupContext.new([])
