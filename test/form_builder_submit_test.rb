@@ -76,4 +76,46 @@ class FormBuilderSubmitTest < Minitest::Test
   ensure
     I18n.backend.store_translations(:en, helpers: { disable_with: { create: nil } })
   end
+
+  def test_disable_with_when_object_name_differs_from_model_name
+    html = builder(object_name: :custom_name).submit
+
+    assert_match(/disable_with/, html)
+  end
+
+  def test_disable_with_for_object_without_model_name
+    obj = Object.new
+    obj.define_singleton_method(:to_key)     { nil }
+    obj.define_singleton_method(:persisted?) { false }
+    obj.define_singleton_method(:to_model)   { self }
+    obj.define_singleton_method(:to_partial_path) { 'objects/object' }
+
+    html = builder(object: obj, object_name: :thing).submit
+
+    assert_match(/Create Thing/, html)
+  end
+
+  def test_disable_with_uses_model_scoped_i18n_key
+    I18n.backend.store_translations(:en, helpers: { disable_with: { post: { create: 'Publishing %{model}...' } } })
+
+    html = builder.submit
+
+    assert_match(/Publishing Post\.\.\./, html)
+  ensure
+    I18n.backend.store_translations(:en, helpers: { disable_with: { post: { create: nil } } })
+  end
+
+  def test_disable_with_falls_back_to_humanized_string
+    I18n.backend.store_translations(:en, helpers: { disable_with: {} })
+
+    html = builder.submit
+
+    assert_match(/Create Post/, html)
+  end
+
+  def test_disable_with_when_object_is_nil
+    html = builder(object: nil, object_name: :post).submit
+
+    assert_match(/disable_with="Submit Post"/, html)
+  end
 end

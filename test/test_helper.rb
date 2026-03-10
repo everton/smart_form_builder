@@ -24,3 +24,15 @@ class Post
   def persisted? = false
   def to_key     = nil
 end
+
+class Comment
+  include ActiveModel::Model
+  include ActiveModel::Attributes
+
+  attribute :id,   :integer
+  attribute :body, :string
+
+  def persisted?  = false
+  def new_record? = true
+  def to_key      = nil
+end
