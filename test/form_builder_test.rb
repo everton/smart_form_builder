@@ -82,6 +82,12 @@ class FormBuilderTest < Minitest::Test
 
     assert_match(/Create Post/, html)
   end
+
+  def test_submit_disable_with_when_object_is_nil
+    html = builder(object: nil, object_name: :post).submit
+
+    assert_match(/disable_with="Submit Post"/, html)
+  end
 end
 
 class Comment

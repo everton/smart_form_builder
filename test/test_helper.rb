@@ -4,6 +4,8 @@ SimpleCov.start do
   enable_coverage :branch
 
   add_filter '/test/'
+  add_filter 'lib/smart_form_builder.rb'    # entry-point with only requires
+  add_filter 'lib/smart_form_builder/railtie.rb'
 end
 
 require 'minitest/autorun'
